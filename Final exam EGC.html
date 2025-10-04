@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>الاختبار النهائي — السيشن</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --accent:#d33a3a;
+    --accent-dark:#a52222;
+    --muted:#6b7280;
+    --card-w:980px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Cairo',sans-serif;
+    background: linear-gradient(135deg,#fffaf0,#fff6e0 40%, #f6f9ff 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    color:#071431;
+  }
+  .wrap{width:100%;max-width:var(--card-w)}
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.62));
+    border-radius:26px;
+    padding:26px;
+    box-shadow: 0 20px 50px rgba(11,23,39,0.08);
+    position:relative;
+    border:1px solid rgba(43,140,255,0.06);
+    overflow:hidden;
+  }
+  .title{ text-align:center;font-size:30px;font-weight:900;margin-bottom:6px; }
+  .subtitle{ text-align:center;color:var(--muted);margin-bottom:18px;font-size:13px; }
+  .page-badge{ position:absolute; left:20px; top:20px; background:rgba(11,23,39,0.06); padding:8px 12px;border-radius:12px;font-weight:700;color:#071431;font-size:13px; }
+  .top-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+  .timer{font-weight:900;color:var(--accent-dark);font-size:16px}
+  .progress{height:10px;background:rgba(11,23,39,0.06);border-radius:999px;overflow:hidden;flex:1}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ff7b7b);width:0%}
+
+  form .row{display:flex;gap:10px;margin-bottom:10px;align-items:center}
+  .col{flex:1}
+  label{display:block;font-weight:700;margin-bottom:6px}
+  input[type="text"], input[type="email"], input[type="tel"], select, textarea{
+    width:100%; padding:10px 12px; border-radius:12px; border:1px solid rgba(11,23,39,0.06); outline:none; font-size:15px; background:transparent;
+  }
+  textarea{min-height:120px;resize:vertical}
+  .small{width:140px}
+  .btn{padding:10px 16px;border-radius:12px;border:none;cursor:pointer;font-weight:800}
+  .btn.primary{background:var(--accent);color:white;box-shadow:0 10px 30px rgba(211,58,58,0.14)}
+  .btn.primary:hover{background:var(--accent-dark)}
+  .btn.ghost{background:transparent;border:1px solid rgba(11,23,39,0.06)}
+  .btn.prev{background:transparent;border:none;color:rgba(11,23,39,0.7); font-weight:700}
+  .muted{color:var(--muted);font-size:13px}
+  .q-title{font-weight:900;margin-bottom:8px;font-size:18px}
+  .answer-input{width:100%;padding:12px;border-radius:12px;border:1px dashed rgba(11,23,39,0.06);min-height:110px;background:transparent;font-size:15px}
+
+  .suggestions{max-height:360px;overflow:auto;border-radius:12px;padding:12px;border:1px solid rgba(11,23,39,0.03);background:linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.25))}
+  .suggest-item{margin-bottom:12px;padding:8px;border-radius:10px;border-bottom:1px dashed rgba(11,23,39,0.04)}
+  .result-card{display:flex;gap:18px;align-items:center;justify-content:center;padding:18px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.85),rgba(255,255,255,0.6));box-shadow:0 10px 30px rgba(11,23,39,0.06)}
+  .circle{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 0% 0%, rgba(0,0,0,0.06) 0%);font-weight:900;color:#071431;font-size:24px}
+  .result-info{text-align:right}
+  .error{color:#c53030;font-size:13px;margin-top:6px;display:none}
+  @media (max-width:880px){ .card{padding:18px;border-radius:18px} .title{font-size:22px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="card">
+    <div class="page-badge" id="pageBadge">سؤال 1 من 9</div>
+
+    <div class="title">📘 الاختبار النهائي</div>
+    <div class="subtitle">اِمْلأ البيانات ثم اضغط "الدخول إلى الاختبار" — لديك 20 دقيقة</div>
+
+    <!-- REGISTER STAGE -->
+    <div id="stage-register">
+      <form id="regForm" autocomplete="off">
+        <div class="row">
+          <div class="col">
+            <label>الاسم بالكامل</label>
+            <input id="fullname" type="text" placeholder="اكتب اسمك هنا" />
+            <div class="error" id="nameErr">الاسم مطلوب</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label>الايميل (سيُبعت به النتيجة)</label>
+            <input id="email" type="email" placeholder="example@gmail.com" />
+            <div class="error" id="emailErr">ادخل ايميل صحيح</div>
+          </div>
+          <div style="width:160px">
+            <label>المحافظة</label>
+            <select id="governorate">
+              <option value="">اختر المحافظة</option>
+              <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>الدقهلية</option><option>الشرقية</option>
+              <option>الغربية</option><option>المنوفية</option><option>القليوبية</option><option>كفر الشيخ</option><option>البحيرة</option>
+              <option>دمياط</option><option>بورسعيد</option><option>الإسماعيلية</option><option>السويس</option><option>شمال سيناء</option>
+              <option>جنوب سيناء</option><option>بني سويف</option><option>الفيوم</option><option>المنيا</option><option>أسيوط</option>
+              <option>سوهاج</option><option>قنا</option><option>الأقصر</option><option>أسوان</option><option>الوادي الجديد</option>
+              <option>مطروح</option><option>البحر الأحمر</option>
+            </select>
+            <div class="error" id="govErr">اختر المحافظة</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div style="width:140px">
+            <label>كود الدولة</label>
+            <select id="countryCode">
+              <option value="+20">+20 مصر</option><option value="+966">+966 السعودية</option><option value="+971">+971 الإمارات</option><option value="+1">+1 أمريكا</option>
+            </select>
+          </div>
+          <div class="col">
+            <label>رقم الهاتف (بدون كود)</label>
+            <input id="phone" type="tel" placeholder="01234567890" />
+            <div class="error" id="phoneErr">ادخل رقم صحيح</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:center;margin-top:12px">
+          <button id="startBtn" type="button" class="btn primary">الدخول إلى الاختبار</button>
+        </div>
+        <div style="margin-top:10px;text-align:center" class="muted">البيانات محفوظة محلياً — لا تفقدها عند تحديث الصفحة</div>
+      </form>
+    </div>
+
+    <!-- QUIZ STAGE -->
+    <div id="stage-quiz" style="display:none">
+      <div class="top-row">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div id="pageCount" class="muted" style="font-weight:800">سؤال 1 من 8</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;width:60%">
+          <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+          <div class="timer" id="timer">20:00</div>
+        </div>
+      </div>
+
+      <div id="questionArea" class="question-area"></div>
+
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px">
+        <button id="prevBtn" class="btn prev">السابق</button>
+        <button id="nextBtn" class="btn primary">التالي</button>
+      </div>
+    </div>
+
+    <!-- SUGGESTIONS STAGE -->
+    <div id="stage-suggest" style="display:none">
+      <div class="q-title" style="margin-bottom:10px">رد على الأسئلة التالية (اسحب لعرض الكل)</div>
+      <div class="suggestions" id="suggestionsList"></div>
+
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px">
+        <button id="backToQuiz" class="btn prev">الرجوع للأسئلة</button>
+        <button id="finishBtn" class="btn primary">انتهاء وإرسال للتصحيح</button>
+      </div>
+    </div>
+
+    <!-- PROCESSING STAGE -->
+    <div id="stage-processing" style="display:none;text-align:center;padding-top:12px">
+      <div class="muted">جاري تصحيح الاختبار ...</div>
+      <div id="dots" class="muted" style="margin-top:10px">برجاء الانتظار</div>
+    </div>
+
+    <!-- RESULT STAGE -->
+    <div id="stage-result" style="display:none;margin-top:12px">
+      <div class="result-card">
+        <div class="circle" id="circlePct">0%</div>
+        <div class="result-info">
+          <div style="font-weight:800;font-size:18px">نتيجتك</div>
+          <div id="scoreText" style="margin-top:6px" class="muted">0 / 0</div>
+          <div style="margin-top:8px">
+            <button id="confettiBtn" class="btn ghost">عرض احتفال</button>
+            <button id="sendBtn" class="btn primary" style="margin-right:8px">إرسال الإجابات</button>
+            <button id="doneBtn" class="btn prev">خروج</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:10px" class="muted">بعد إرسال الإجابات لا يمكن تعديلها.</div>
+    </div>
+
+    <canvas id="confetti-canvas" style="position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9999"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+/*  ===== DATA ===== */
+const questions = [
+  { id:'w1', text:'ايه كود الاسبوع الاول؟', type:'code', answer:'8075' },
+  { id:'w2', text:'ايه كود الاسبوع التاني؟', type:'code', answer:'91053' },
+  { id:'w3', text:'ايه كود الاسبوع التالت؟', type:'code', answer:'8846' },
+  { id:'w4', text:'ايه كود الاسبوع الرابع؟', type:'code', answer:'5907' },
+  { id:'w5', text:'ايه كود الاسبوع الخامس؟', type:'code', answer:'6189' },
+  { id:'w6', text:'ايه كود الاسبوع السادس؟', type:'code', answer:'0927' },
+  { id:'w7', text:'ايه كود الاسبوع السابع؟', type:'code', answer:'1637' },
+];
+
+const openQuestions = [
+  { id:'benefit', text:'ايه الاستفادة اللي استفدتها من الكورس؟' },
+  { id:'obstacle', text:'ما هي أكبر عقبة واجهتك أثناء الكورس؟ وكيف تخطيتها؟' },
+  { id:'change', text:'قبل ما تبدأ الكورس، كنت بتدير وقتك إزاي؟ وبعد الكورس ايه اللي اتغير؟' },
+  { id:'example', text:'اذكر مثال عملي واحد طبّقت فيه اللي اتعلمته من الكورس.' },
+  { id:'motivate', text:'لو هتنصح صاحبك ياخد الكورس، هتقوله ايه اكتر حاجة مفيدة فيه؟' },
+  { id:'improve', text:'ما هو الشيء اللي تتمنى تحسينه في الكورس؟' },
+  { id:'nextstep', text:'ايه الخطوة الجاية اللي ناوي تعملها بعد ما خلصت الكورس؟' },
+  { id:'topics', text:'ايه المواضيع اللي تحب نغطيها في كورسات جاية؟' }
+];
+
+/* ===== STATE & STORAGE ===== */
+const STORAGE_KEY = 'finalExam_vFinal';
+let state = {
+  stage:0, currentIndex:0, answers:{}, meta:{}, finished:false, endTimestamp:null, score:null
+};
+
+function loadState(){ const raw = localStorage.getItem(STORAGE_KEY); if(raw){ try{ Object.assign(state, JSON.parse(raw)); }catch(e){} } }
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+/* ===== DOM ===== */
+const stageRegister = document.getElementById('stage-register');
+const stageQuiz = document.getElementById('stage-quiz');
+const stageSuggest = document.getElementById('stage-suggest');
+const stageProcessing = document.getElementById('stage-processing');
+const stageResult = document.getElementById('stage-result');
+
+const fullnameInput = document.getElementById('fullname');
+const emailInput = document.getElementById('email');
+const govInput = document.getElementById('governorate');
+const countryCodeSelect = document.getElementById('countryCode');
+const phoneInput = document.getElementById('phone');
+
+const nameErr = document.getElementById('nameErr');
+const emailErr = document.getElementById('emailErr');
+const phoneErr = document.getElementById('phoneErr');
+const govErr = document.getElementById('govErr');
+
+const startBtn = document.getElementById('startBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+const questionArea = document.getElementById('questionArea');
+const pageBadge = document.getElementById('pageBadge');
+const pageCount = document.getElementById('pageCount');
+const progBar = document.getElementById('progBar');
+const timerEl = document.getElementById('timer');
+
+const suggestionsList = document.getElementById('suggestionsList');
+const backToQuiz = document.getElementById('backToQuiz');
+const finishBtn = document.getElementById('finishBtn');
+
+const circlePct = document.getElementById('circlePct');
+const scoreText = document.getElementById('scoreText');
+const confettiBtn = document.getElementById('confettiBtn');
+const sendBtn = document.getElementById('sendBtn');
+const doneBtn = document.getElementById('doneBtn');
+
+const confettiCanvas = document.getElementById('confetti-canvas');
+
+let timerInterval = null;
+
+/* ===== INIT ===== */
+loadState();
+/* restore inputs */
+if(state.meta){ fullnameInput.value = state.meta.fullname || ''; emailInput.value = state.meta.email || ''; phoneInput.value = state.meta.phone || ''; countryCodeSelect.value = state.meta.countryCode || '+20'; govInput.value = state.meta.gov || ''; }
+if(state.stage >= 1 && !state.finished){ showStage('quiz'); restoreTimerOrStart(); renderQuestion(); }
+if(state.stage === 2 && !state.finished){ goToSuggestions(); restoreTimerOrStart(); }
+if(state.finished){ renderResult(); showStage('result'); }
+
+/* attach listeners */
+startBtn.addEventListener('click', onStart);
+prevBtn.addEventListener('click', onPrev);
+nextBtn.addEventListener('click', onNext);
+backToQuiz.addEventListener('click', ()=> { showStage('quiz'); });
+finishBtn.addEventListener('click', onFinish);
+confettiBtn.addEventListener('click', startConfetti);
+sendBtn.addEventListener('click', onSendWhatsApp);
+doneBtn.addEventListener('click', ()=> alert('شكراً — تم إنهاء الاختبار.'));
+
+[fullnameInput,emailInput,phoneInput,govInput,countryCodeSelect].forEach(el=> el.addEventListener('input', ()=> {
+  state.meta = { fullname: fullnameInput.value.trim(), email: emailInput.value.trim(), phone: phoneInput.value.trim(), countryCode: countryCodeSelect.value, gov: govInput.value };
+  saveState();
+}));
+
+/* ===== FUNCTIONS ===== */
+
+function showStage(name){
+  stageRegister.style.display = (name==='register')? '' : 'none';
+  stageQuiz.style.display = (name==='quiz')? '' : 'none';
+  stageSuggest.style.display = (name==='suggest')? '' : 'none';
+  stageProcessing.style.display = (name==='processing')? '' : 'none';
+  stageResult.style.display = (name==='result')? '' : 'none';
+  state.stage = (name==='register')?0:(name==='quiz'?1:(name==='suggest'?2:(name==='processing'?3:4)));
+  saveState();
+}
+
+/* Validation */
+function validateRegistration(){
+  nameErr.style.display='none'; emailErr.style.display='none'; phoneErr.style.display='none'; govErr.style.display='none';
+  let ok = true;
+  if(!fullnameInput.value.trim()){ nameErr.style.display='block'; ok=false; }
+  const emailVal = emailInput.value.trim();
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!emailRe.test(emailVal)){ emailErr.style.display='block'; ok=false; }
+  const phoneVal = phoneInput.value.trim();
+  if(countryCodeSelect.value === '+20'){
+    if(!(/^01[0125][0-9]{8}$/.test(phoneVal))){ phoneErr.style.display='block'; ok=false; }
+  } else {
+    if(!(/^[0-9]{6,15}$/.test(phoneVal))){ phoneErr.style.display='block'; ok=false; }
+  }
+  if(!govInput.value){ govErr.style.display='block'; ok=false; }
+  return ok;
+}
+
+function onStart(){
+  if(!validateRegistration()) return;
+  state.meta = { fullname: fullnameInput.value.trim(), email: emailInput.value.trim(), phone: phoneInput.value.trim(), countryCode: countryCodeSelect.value, gov: govInput.value };
+  if(!state.endTimestamp) state.endTimestamp = Date.now() + 20*60*1000;
+  state.stage = 1; state.currentIndex = 0; state.finished = false; saveState();
+  showStage('quiz'); restoreTimerOrStart(); renderQuestion();
+}
+
+function renderQuestion(){
+  if(state.finished){ enforceLock(); return; }
+  const idx = state.currentIndex;
+  const q = questions[idx];
+  pageBadge.textContent = `سؤال ${Math.min(idx+1, questions.length)} من ${questions.length + 1}`;
+  pageCount.textContent = `سؤال ${Math.min(idx+1, questions.length)} من ${questions.length + 1}`;
+  const pct = Math.round((idx / (questions.length)) * 100);
+  progBar.style.width = pct + '%';
+  questionArea.innerHTML = `
+    <div class="q-title">${q.text}</div>
+    <textarea id="curAnswer" class="answer-input" placeholder="اكتب إجابتك هنا">${state.answers[q.id] || ''}</textarea>
+    <div class="muted" style="margin-top:8px">اكتب الكود بدقة ثم اضغط (التالي).</div>`;
+  prevBtn.style.visibility = idx===0 ? 'hidden' : 'visible';
+  nextBtn.textContent = (idx < questions.length - 1) ? 'التالي' : 'الانتقال لصفحة الأسئلة المفتوحة';
+  document.getElementById('curAnswer').addEventListener('input', (e)=>{ state.answers[q.id] = e.target.value.trim(); saveState(); });
+  showStage('quiz'); saveState();
+}
+
+function onPrev(){ saveCurrentAnswer(); if(state.currentIndex>0){ state.currentIndex--; renderQuestion(); } }
+function onNext(){ saveCurrentAnswer(); if(state.currentIndex < questions.length -1){ state.currentIndex++; renderQuestion(); } else { goToSuggestions(); } }
+
+function saveCurrentAnswer(){ const cur = questions[state.currentIndex]; if(!cur) return; const val = document.getElementById('curAnswer')?.value || ''; state.answers[cur.id] = val.trim(); saveState(); }
+
+function goToSuggestions(){
+  state.stage = 2; saveState();
+  suggestionsList.innerHTML = '';
+  openQuestions.forEach(q=>{
+    const wrapper = document.createElement('div'); wrapper.className='suggest-item';
+    wrapper.innerHTML = `<div style="font-weight:800;margin-bottom:6px">${q.text}</div>
+      <textarea id="open_${q.id}" data-qid="${q.id}" class="answer-input" placeholder="اكتب اجابتك هنا">${state.answers[q.id] || ''}</textarea>`;
+    suggestionsList.appendChild(wrapper);
+    wrapper.querySelector('textarea').addEventListener('input', (e)=>{ state.answers[q.id] = e.target.value.trim(); saveState(); });
+  });
+  showStage('suggest');
+}
+
+function onFinish(){
+  // save open answers
+  openQuestions.forEach(q=> { state.answers[q.id] = document.getElementById(`open_${q.id}`)?.value?.trim() || state.answers[q.id] || ''; });
+  saveState();
+  showStage('processing');
+  setTimeout(()=> gradeAndShow(), 900 + Math.random()*900);
+}
+
+function gradeAndShow(){
+  let correct = 0;
+  const total = questions.length + openQuestions.length;
+  questions.forEach(q=>{ const a = (state.answers[q.id]||'').trim(); if(a === q.answer) correct++; });
+  openQuestions.forEach(q=>{ const a = (state.answers[q.id]||'').trim(); if(a.length >= 2) correct++; });
+  state.score = { correct, total }; state.finished = true; saveState();
+  renderResult(); showStage('result');
+  const pct = Math.round((correct/total)*100);
+  if(pct >= 50) startConfetti();
+}
+
+function renderResult(){
+  const sc = state.score || { correct:0, total: questions.length + openQuestions.length };
+  const pct = Math.round((sc.correct / sc.total) * 100);
+  circlePct.textContent = pct + '%';
+  const deg = Math.max(4, Math.min(360, Math.round((pct/100)*360)));
+  document.querySelector('.circle').style.background = `conic-gradient(var(--accent) 0 ${deg}deg, rgba(0,0,0,0.06) ${deg}deg 360deg)`;
+  scoreText.textContent = `${sc.correct} / ${sc.total}`;
+  enforceLock();
+}
+
+/* lock UI after finish */
+function enforceLock(){
+  if(!state.finished) return;
+  document.querySelectorAll('input,textarea,select,button').forEach(el=>{
+    if(el.id==='confettiBtn' || el.id==='sendBtn' || el.id==='doneBtn') return;
+    el.disabled = true;
+  });
+}
+
+/* Build WhatsApp message: EXACT FORMAT as requested */
+function onSendWhatsApp(){
+  if(!state.score) return alert('لا توجد نتيجة بعد');
+  const email = state.meta?.email || '';
+  const phone = state.meta?.phone || '';
+  const gov = state.meta?.gov || '';
+  const fullname = state.meta?.fullname || '';
+
+  // build codes list (1..7)
+  const codesLines = [];
+  for(let i=0;i<questions.length;i++){
+    const q = questions[i];
+    const ans = state.answers[q.id] || '';
+    codesLines.push(`${i+1}. ${ans}`);
+  }
+
+  // open answers numbered
+  const openLines = [];
+  for(let j=0;j<openQuestions.length;j++){
+    const q = openQuestions[j];
+    const ans = state.answers[q.id] || '';
+    openLines.push(`${j+1}. ${ans}`);
+  }
+
+  const pct = Math.round((state.score.correct/state.score.total)*100);
+
+  // EXACT message format requested
+  let msg = '';
+  msg += `الايميل: ${email}\n`;
+  msg += `الرقم: ${phone}\n`;
+  msg += `المحافظه: ${gov}\n`;
+  msg += `الاسم: ${fullname}\n\n`;
+
+  // codes 1..7
+  codesLines.forEach(line=> { msg += `${line}\n`; });
+
+  msg += `\n• اجابات الاسئله المقاليه\n`;
+  openLines.forEach(line=> { msg += `${line}\n`; });
+
+  msg += `\nالنتيجه: ${pct}%`;
+
+  const phoneNumber = '201505997273'; // receiver
+  const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(msg)}`;
+  window.open(url,'_blank');
+}
+
+/* CONFETTI */
+function startConfetti(){
+  confetti.create(confettiCanvas, { resize: true })({ particleCount: 160, spread: 100, origin: { y: 0.6 } });
+}
+
+/* TIMER persistent */
+function restoreTimerOrStart(){
+  if(!state.endTimestamp) { state.endTimestamp = Date.now() + 20*60*1000; saveState(); }
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    const now = Date.now();
+    const remain = Math.max(0, Math.floor((state.endTimestamp - now)/1000));
+    const mm = String(Math.floor(remain/60)).padStart(2,'0');
+    const ss = String(remain%60).padStart(2,'0');
+    timerEl.textContent = `${mm}:${ss}`;
+    const elapsed = (20*60) - remain;
+    const pct = Math.round((elapsed / (20*60)) * 100);
+    progBar.style.width = pct + '%';
+    if(remain <= 0){
+      clearInterval(timerInterval);
+      if(!state.finished){
+        try{ saveCurrentAnswer(); }catch(e){}
+        if(state.stage === 2){ openQuestions.forEach(q=>{ state.answers[q.id] = document.getElementById(`open_${q.id}`)?.value?.trim() || state.answers[q.id] || ''; }); }
+        saveState();
+        showStage('processing');
+        setTimeout(()=> gradeAndShow(), 800);
+      }
+    }
+  }, 500);
+}
+
+/* helpers & restore */
+function saveCurrentAnswer(){ const cur = questions[state.currentIndex]; if(!cur) return; const val = document.getElementById('curAnswer')?.value || ''; state.answers[cur.id] = val.trim(); saveState(); }
+function renderQuestion(){ // called after load if needed
+  if(state.finished){ enforceLock(); return; }
+  const idx = state.currentIndex;
+  const q = questions[idx];
+  pageBadge.textContent = `سؤال ${Math.min(idx+1, questions.length)} من ${questions.length+1}`;
+  pageCount.textContent = `سؤال ${Math.min(idx+1, questions.length)} من ${questions.length+1}`;
+  const pct = Math.round((idx / (questions.length)) * 100);
+  progBar.style.width = pct + '%';
+  questionArea.innerHTML = `<div class="q-title">${q.text}</div>
+    <textarea id="curAnswer" class="answer-input" placeholder="اكتب إجابتك هنا">${state.answers[q.id] || ''}</textarea>
+    <div class="muted" style="margin-top:8px">اكتب الكود بدقة ثم اضغط (التالي).</div>`;
+  prevBtn.style.visibility = idx===0 ? 'hidden' : 'visible';
+  nextBtn.textContent = (idx < questions.length - 1) ? 'التالي' : 'الانتقال لصفحة الأسئلة المفتوحة';
+  document.getElementById('curAnswer').addEventListener('input', (e)=>{ state.answers[q.id] = e.target.value.trim(); saveState(); });
+  showStage('quiz'); saveState();
+}
+
+/* initial UI: if state indicates quiz stage, render question; else show register */
+if(state.stage === 1 && !state.finished) { renderQuestion(); restoreTimerOrStart(); }
+if(state.stage === 2 && !state.finished) { goToSuggestions(); restoreTimerOrStart(); }
+if(state.finished) { renderResult(); showStage('result'); }
+
+/* UX: Enter submits registration */
+document.getElementById('regForm').addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); startBtn.click(); } });
+
+/* beforeunload save */
+window.addEventListener('beforeunload', ()=> saveState());
+</script>
+</body>
+</html>
